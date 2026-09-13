@@ -24,7 +24,7 @@ const tabs = [
 
 function Tabs({ activeTab, setActiveTab }) {
   return (
-    <div className="flex mt-14">
+    <div className="flex mt-8">
       <div
         className="flex gap-2 p-2 rounded-2xl "
         style={{ backgroundColor: "var(--dashboard-bg)" }}

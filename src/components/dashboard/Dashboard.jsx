@@ -2,14 +2,14 @@ import { useState } from "react";
 import Tabs from "./component/Tabs";
 import CreateScript from "./pages/CreateScript";
 import Analytics from "./pages/Analytics";
-import Account from "./pages/Account";
+import Account from "./pages/account/Account";
 
 function Dashboard() {
   const [activeTab, setActiveTab] = useState("create");
 
   return (
     <div
-      className="min-h-screen text-black py-6"
+      className="min-h-screen text-black py-2"
       style={{ backgroundColor: "var(--dashboard-bg)" }}
     >
       <div className="w-full px-8 lg:px-18 xl:px-24">

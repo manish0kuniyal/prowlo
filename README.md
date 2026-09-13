@@ -50,3 +50,16 @@ Buffer reaches 10 events
 Send ONE HTTP request
       ↓
 FastAPI
+
+Suppose a user creates a script and gets an ID.
+
+Later they delete that script.
+
+Then someone still has the old embed snippet on their website.
+
+What should happen when that old script sends events?
+
+You don't necessarily need to solve that today, but this is why I'd want you to think about fields such as:
+
+- everytiome i creat genrate script it just hand s over a new script avoid that
+- store teh fetched datad for the scripts

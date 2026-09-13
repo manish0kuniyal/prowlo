@@ -1,9 +1,11 @@
 import { useState } from "react";
+
 import {
   Copy,
   Sparkles,
   LoaderCircle,
 } from "lucide-react";
+import { createScript } from "../../../services/script";
 
 function CreateScript() {
   const [projectName, setProjectName] = useState("");
@@ -12,14 +14,14 @@ function CreateScript() {
   const [generated, setGenerated] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [scriptTag, setScriptTag] = useState("");
+
   const [errors, setErrors] = useState({
     projectName: false,
     websiteUrl: false,
   });
 
-  const scriptTag = `<script src="http://localhost:5173/tracker.js" data-id="abc123"></script>`;
-
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     const newErrors = {
       projectName: !projectName.trim(),
       websiteUrl: !websiteUrl.trim(),
@@ -32,11 +34,20 @@ function CreateScript() {
     }
 
     setLoading(true);
+    setGenerated(false);
 
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const data = await createScript(projectName);
+
+      const generatedTag = `<script src="http://localhost:8000/tracker.js" data-id="${data.id}"></script>`;
+
+      setScriptTag(generatedTag);
       setGenerated(true);
-    }, 2000);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCopy = async () => {
@@ -45,6 +56,7 @@ function CreateScript() {
 
   return (
     <div className="max-w-3xl">
+
       <div className="mb-8">
         <h1 className="text-3xl font-semibold">
           Create Script
@@ -61,7 +73,9 @@ function CreateScript() {
       </div>
 
       <div className="bg-white rounded-3xl p-8 shadow-sm">
+
         <div className="space-y-6">
+
           <div>
             <label className="block text-sm font-medium mb-2">
               Project Name
@@ -139,11 +153,14 @@ function CreateScript() {
               </>
             )}
           </button>
+
         </div>
 
         {generated && !loading && (
           <div className="mt-8 p-5 rounded-2xl bg-[#f1eee8] border border-gray-200">
+
             <div className="flex items-center justify-between gap-4">
+
               <code className="text-sm text-gray-700 break-all">
                 {scriptTag}
               </code>
@@ -154,9 +171,12 @@ function CreateScript() {
               >
                 <Copy size={18} />
               </button>
+
             </div>
+
           </div>
         )}
+
       </div>
     </div>
   );
