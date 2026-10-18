@@ -1,3 +1,4 @@
+
 (function () {
   const script = document.currentScript;
 
@@ -55,8 +56,39 @@
     };
   }
 
+  // UPDATED: Send events to the FastAPI backend
+  const API_URL = "http://localhost:8000/api/events";
+
   function sendEvent(eventData) {
     console.log("Prowlo Event:", eventData);
+
+    fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(eventData),
+      keepalive: true,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          const message = await response.text();
+          throw new Error(
+            `HTTP ${response.status}: ${message}`
+          );
+        }
+
+        return response.json();
+      })
+      .then((result) => {
+        console.log("Prowlo: Event saved", result);
+      })
+      .catch((error) => {
+        console.error(
+          "Prowlo: Failed to send event",
+          error
+        );
+      });
   }
 
   sendEvent(
@@ -152,7 +184,7 @@
 
   history.pushState = function () {
     originalPushState.apply(
-      history,
+      this,
       arguments
     );
 
@@ -164,7 +196,7 @@
 
   history.replaceState = function () {
     originalReplaceState.apply(
-      history,
+      this,
       arguments
     );
 

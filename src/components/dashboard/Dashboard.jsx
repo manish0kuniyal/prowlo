@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Tabs from "./component/Tabs";
 import CreateScript from "./pages/CreateScript";
-import Analytics from "./pages/Analytics";
+import Analytics from "./pages/analytics/Analytics";
 import Account from "./pages/account/Account";
 
 function Dashboard() {
