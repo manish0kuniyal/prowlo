@@ -63,3 +63,9 @@ You don't necessarily need to solve that today, but this is why I'd want you to 
 
 - everytiome i creat genrate script it just hand s over a new script avoid that
 - store teh fetched datad for the scripts
+- Setting	Starting point
+Batch size	20–50 events
+Maximum waiting time	5–10 seconds
+Maximum payload	Set a reasonable byte limit, such as 128 KB
+Page exit	Attempt a final flush
+Failed request	Retain the batch and retry with backoff

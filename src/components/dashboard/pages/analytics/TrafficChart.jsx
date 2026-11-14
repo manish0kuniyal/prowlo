@@ -1,7 +1,7 @@
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Activity } from "lucide-react";
+import { Activity, ChevronDown } from "lucide-react";
 
 import {
   Area,
@@ -22,23 +22,15 @@ function getLocalDateKey(date) {
 }
 
 function CustomTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) {
-    return null;
-  }
+  if (!active || !payload?.length) return null;
 
   return (
     <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-lg">
-      <p className="mb-1 text-xs text-neutral-500">
-        {label}
-      </p>
+      <p className="mb-1 text-xs text-neutral-500">{label}</p>
 
       <div className="flex items-center gap-2">
         <span className="h-2 w-2 rounded-full bg-orange-500" />
-
-        <span className="text-sm text-neutral-600">
-          Page views
-        </span>
-
+        <span className="text-sm text-neutral-600">Page views</span>
         <span className="ml-2 text-sm font-semibold text-neutral-900">
           {Number(payload[0].value).toLocaleString()}
         </span>
@@ -47,15 +39,43 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
-function TrafficChart({ events }) {
+function TrafficChart({ events = [] }) {
+  const [selectedRange, setSelectedRange] = useState("7d");
+
   const dailyData = useMemo(() => {
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    const days = Array.from({ length: 7 }, (_, index) => {
+    const validEvents = events.filter((event) => {
+      return (
+        event.event === "page_view" &&
+        event.timestamp &&
+        !Number.isNaN(new Date(event.timestamp).getTime())
+      );
+    });
+
+    const oldestEvent = validEvents.reduce((oldest, event) => {
+      const timestamp = new Date(event.timestamp).getTime();
+      return Math.min(oldest, timestamp);
+    }, today.getTime());
+
+    const daysCount =
+      selectedRange === "7d"
+        ? 7
+        : selectedRange === "30d"
+        ? 30
+        : Math.max(
+            1,
+            Math.floor(
+              (today.getTime() -
+                new Date(oldestEvent).setHours(0, 0, 0, 0)) /
+                86400000
+            ) + 1
+          );
+
+    const days = Array.from({ length: daysCount }, (_, index) => {
       const date = new Date(today);
-
-      date.setHours(0, 0, 0, 0);
-      date.setDate(date.getDate() - (6 - index));
+      date.setDate(date.getDate() - (daysCount - 1 - index));
 
       return {
         date: getLocalDateKey(date),
@@ -71,20 +91,8 @@ function TrafficChart({ events }) {
       days.map((day) => [day.date, 0])
     );
 
-    events.forEach((event) => {
-      if (
-        event.event !== "page_view" ||
-        !event.timestamp
-      ) {
-        return;
-      }
-
+    validEvents.forEach((event) => {
       const date = new Date(event.timestamp);
-
-      if (Number.isNaN(date.getTime())) {
-        return;
-      }
-
       const key = getLocalDateKey(date);
 
       if (key in counts) {
@@ -96,7 +104,7 @@ function TrafficChart({ events }) {
       ...day,
       count: counts[day.date],
     }));
-  }, [events]);
+  }, [events, selectedRange]);
 
   const total = dailyData.reduce(
     (sum, day) => sum + day.count,
@@ -110,22 +118,42 @@ function TrafficChart({ events }) {
       transition={{ duration: 0.4, ease: "easeOut" }}
       className="w-full"
     >
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-neutral-500">
-            Page views
-          </p>
+          <p className="text-sm text-neutral-500">Page views</p>
 
           <p className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
             {total.toLocaleString()}
           </p>
         </div>
 
-        <span className="rounded-lg bg-orange-50 p-2 text-orange-600">
-          <Activity size={19} />
-        </span>
+        <div className="flex items-center gap-3">
+          {/* Date Range Dropdown */}
+          <div className="relative">
+            <select
+              value={selectedRange}
+              onChange={(e) => setSelectedRange(e.target.value)}
+              className="appearance-none cursor-pointer rounded-lg border border-neutral-200 bg-white py-2 pl-3 pr-9 text-sm font-medium text-neutral-700 outline-none transition hover:border-neutral-300 focus:ring-2 focus:ring-orange-100"
+            >
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="all">All time</option>
+            </select>
+
+            <ChevronDown
+              size={15}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500"
+            />
+          </div>
+
+          <span className="rounded-lg bg-orange-50 p-2 text-orange-600">
+            <Activity size={19} />
+          </span>
+        </div>
       </div>
 
+      {/* Chart */}
       <div className="mt-5 h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
@@ -150,7 +178,6 @@ function TrafficChart({ events }) {
                   stopColor="#F97316"
                   stopOpacity={0.24}
                 />
-
                 <stop
                   offset="95%"
                   stopColor="#F97316"
@@ -174,7 +201,7 @@ function TrafficChart({ events }) {
                 fontSize: 11,
               }}
               dy={10}
-              interval={0}
+              interval="preserveStartEnd"
             />
 
             <YAxis
@@ -208,13 +235,8 @@ function TrafficChart({ events }) {
                 stroke: "#FFFFFF",
                 strokeWidth: 2,
               }}
-              dot={{
-                r: 3,
-                fill: "#F97316",
-                stroke: "#FFFFFF",
-                strokeWidth: 1.5,
-              }}
-              isAnimationActive={true}
+              dot={false}
+              isAnimationActive
               animationDuration={900}
               animationEasing="ease-out"
             />
