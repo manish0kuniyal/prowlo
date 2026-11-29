@@ -1,4 +1,3 @@
-
 (function () {
   const script = document.currentScript;
 
@@ -33,6 +32,11 @@
     user_agent: navigator.userAgent,
     language: navigator.language,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+
+    // Location information
+    latitude: null,
+    longitude: null,
+
     screen_width: window.screen.width,
     screen_height: window.screen.height,
     viewport_width: window.innerWidth,
@@ -43,6 +47,32 @@
     utm_term: params.get("utm_term"),
     utm_content: params.get("utm_content"),
   };
+
+  // Fetch visitor location
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        baseData.latitude = position.coords.latitude;
+        baseData.longitude = position.coords.longitude;
+
+        console.log("Prowlo Location:", {
+          latitude: baseData.latitude,
+          longitude: baseData.longitude,
+        });
+      },
+      (error) => {
+        console.log(
+          "Prowlo: Location unavailable",
+          error.message
+        );
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 300000,
+      }
+    );
+  }
 
   function createEvent(type, data = {}) {
     return {
@@ -56,7 +86,7 @@
     };
   }
 
-  // UPDATED: Send events to the FastAPI backend
+  // Send events to the FastAPI backend
   const API_URL = "http://localhost:8000/api/events";
 
   function sendEvent(eventData) {

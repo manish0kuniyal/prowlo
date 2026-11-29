@@ -69,3 +69,13 @@ Maximum waiting time	5–10 seconds
 Maximum payload	Set a reasonable byte limit, such as 128 KB
 Page exit	Attempt a final flush
 Failed request	Retain the batch and retry with backoff
+
+
+decide what is useful for analytics.
+Event	Recommended approach
+Page view	Record when a page is viewed
+Click	Record meaningful clicks, not every low-value interaction
+Scroll	Record milestones such as 25%, 50%, 75%, and 100%
+Session activity	Use a periodic heartbeat only if needed to estimate active time
+Time on page	Measure active duration carefully; don't rely only on a page-exit event
+Custom events	Allow websites to explicitly send events they care about
