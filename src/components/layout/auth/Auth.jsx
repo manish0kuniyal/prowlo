@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Mail, Lock, User, ArrowRight } from "lucide-react";
-import { signup,login } from "../../../services/auth";
+import { signup,login,googleLogin } from "../../../services/auth";
 export default function AuthModal({ onClose }) {
   const navigate = useNavigate();
 
@@ -187,6 +187,8 @@ export default function AuthModal({ onClose }) {
 
           <button
             type="button"
+
+  onClick={googleLogin}
             className="w-full rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 py-3.5 text-sm font-medium text-white transition"
           >
             Continue with Google

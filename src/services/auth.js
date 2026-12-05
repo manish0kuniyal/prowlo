@@ -45,6 +45,10 @@ export async function login(identifier, password) {
   return data;
 }
 
+export async function googleLogin() {
+  window.location.href = `${API_URL}/api/auth/google/login`;
+}
+
 export async function getCurrentUser() {
   try {
     const response = await fetch(`${API_URL}/api/auth/me`, {
